@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useOutletContext } from "react-router";
-import { getWatchlist, removeFromWatchlist } from "../../api";
+import { getWatchlist, removeFromWatchlist, getAvailableQuotes, formatQuote } from "../../api";
 
 const Watchlist = () => {
     const { user } = useOutletContext();
@@ -41,6 +41,14 @@ const Watchlist = () => {
             setError(err.message);
         }
     };
+
+    const [quotes, setQuotes] = useState({});
+    useEffect(() => {
+        let cancelled = false;
+        setQuotes({});
+        getAvailableQuotes(stocks.map(item => item.symbol)).then(data => { if (!cancelled) setQuotes(data); });
+        return () => { cancelled = true; };
+    }, [stocks]);
 
     return (
         <main className="container page">
@@ -86,6 +94,7 @@ const Watchlist = () => {
                                 <div>
                                     <strong>{stock.symbol}</strong>
                                     <p>{stock.description}</p>
+                                    <span>{formatQuote(quotes[stock.symbol])}</span>
                                 </div>
 
                                 <button

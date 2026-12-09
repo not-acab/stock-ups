@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useOutletContext } from "react-router";
-import { searchSymbols, addToWatchlist } from "../../api";
+import { searchSymbols, addToWatchlist, getAvailableQuotes, formatQuote } from "../../api";
 import SearchBar from "../../components/search/SearchBar";
 import "./Browse.css";
 
@@ -49,6 +49,14 @@ const Browse = () => {
     /* An empty query always shows the idle page, whatever was searched before */
     const { status, results, error } = query ? state : IDLE;
 
+    const [quotes, setQuotes] = useState({});
+    useEffect(() => {
+        let cancelled = false;
+        setQuotes({});
+        getAvailableQuotes(results.map(item => item.symbol)).then(data => { if (!cancelled) setQuotes(data); });
+        return () => { cancelled = true; };
+    }, [results]);
+
     return (
         <main className="container page">
             <h1>Browse stocks</h1>
@@ -72,6 +80,7 @@ const Browse = () => {
                             <span className="result-symbol">{match.symbol}</span>
                             <span className="result-name">{match.description}</span>
                             <span className="result-type">{match.type}</span>
+                                    <span>{formatQuote(quotes[match.symbol])}</span>
                             <button
                                 className="btn btn-primary btn-sm"
                                 onClick={() => handleAdd(match)}

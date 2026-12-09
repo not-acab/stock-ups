@@ -8,7 +8,6 @@ const cors = require("cors");
 const usersRouter = require("./routes/users");
 const watchlistRouter = require("./routes/watchlist");
 const finnhubRouter = require("./routes/finnhub");
-const watchlistRouter = require("./routes/watchlist");
 
 const app = express();
 
@@ -41,7 +40,14 @@ const connectDatabase = async() => {
     }
 
     /* Access db */
-    const db = client.db("stockups_test");
+    const db = client.db(process.env.MONGO_DB || "stockups_test");
+    try {
+        await db.collection("users").createIndex({ username: 1 }, { unique: true });
+    } catch (error) {
+        console.error("Cannot enforce unique usernames; check existing duplicates before starting.", error.message);
+        await client.close();
+        process.exit(1);
+    }
 
     /* Inject db into routes */
     app.use((req, res, next) => {

@@ -10,13 +10,15 @@ import browseIcon from "../assets/browse.svg";
 import marketlineIcon from "../assets/marketline.svg";
 import profileIcon from "../assets/profile.svg";
 import "./Layout.css";
+import { logout } from "../api";
 
 /* Remember the user login across page refreshes */
 const STORAGE_KEY = "stockup-user";
 
 const readStoredUser = () => {
     try {
-        return JSON.parse(sessionStorage.getItem(STORAGE_KEY));
+        const user = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
+        return user?.token ? user : null;
     } catch {
         return null;
     }
@@ -36,6 +38,7 @@ const Layout = () => {
 
     /* Logs out the user and navigates to the home page */
     const handleLogout = () => {
+        logout().catch(() => {});
         sessionStorage.removeItem(STORAGE_KEY);
         setUser(null);
         setMenuOpen(false);
