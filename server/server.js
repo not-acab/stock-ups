@@ -8,7 +8,6 @@ const cors = require("cors");
 const usersRouter = require("./routes/users");
 const watchlistRouter = require("./routes/watchlist");
 const finnhubRouter = require("./routes/finnhub");
-const watchlistRouter = require("./routes/watchlist");
 
 const app = express();
 
